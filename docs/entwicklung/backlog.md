@@ -25,11 +25,11 @@ Klingelton, „Ton der Tür automatisch einschalten“ pro Benutzer, Konfigurati
   Version im Erkennungsskript passt. Nur Verteilskripte, keine neue Programmversion nötig.
 - **Offen, Test durch Marcel:** In einem Teams-Call geht der Call beim Klingeln sofort auf „Halten“. Die App nutzt dafür nichts Bewusstes (Klingelton und Ton der Tür über das Standardgerät, nur das Mikrofon über das Kommunikationsgerät). Eingrenzen: Testklingeln im Call (nur Fenster und Klingelton), dasselbe mit Lautsprechern statt Headset, dann echtes Klingeln (Livebild mit Ton der Tür); Headset-Modell notieren. Danach gezielt beheben. Keine Auswahl „Klingel oder Call“: Teams lässt sich über offizielle Wege nicht halten oder fortsetzen, und das Klingelfenster lässt die Wahl schon.
 
-## 0.10.1 (umgesetzt 12.11., noch nicht gebaut)
+## 0.10.1 (umgesetzt 12.–16.11., noch nicht gebaut, wartet auf das Gegenlesen)
 - Englische Namen der Access-Rechte wie im Token-Dialog (Screenshot von Marcel 12.11.): **Locations** (nicht
   „Location“), **Device**, Werte None / View / Edit. Auch die überzähligen Rechte in Prüfen heissen jetzt wie im Dialog:
   „People & Groups“, „Access Policy“, „System Log“.
-- Paket der Zugänge 1.2 (Text in `set-tokens-intune.ps1`). In Intune weiterhin nichts neu hochladen.
+- Paket der Zugänge 1.2 (Text in `set-tokens-intune.ps1`), danach 1.3 (siehe unten). In Intune nichts neu hochladen.
 - **Registrierung: Pakete löschen sich nicht mehr gegenseitig die Werte** (gefunden 12.11. beim Verteilen von 0.10.0
   auf einer Test-VM). `install.ps1` und `set-tokens-intune.ps1` legten `HKLM\SOFTWARE\SIEntryDesk` mit
   `New-Item -Force` an, das den bestehenden Schlüssel leer neu erstellt: Das Programm-Update löschte `TokenLabel`
@@ -43,7 +43,8 @@ Klingelton, „Ton der Tür automatisch einschalten“ pro Benutzer, Konfigurati
 - Einrichtungsassistent: Der Speichern-Dialog schlägt den entpackten Paketordner vor (dort, wo `install.ps1` liegt),
   ausser eine andere sientrydesk.json wurde geladen. Vorher öffnete er meist „Dokumente“.
 - Admin-Doku nach Durchsicht durch Marcel (16.11.) neu aufgeteilt, deutsch jetzt in `docs/admin/de/` (im Paket
-  weiterhin `Doku\`), Nummern geben die Reihenfolge: `1-vorbereitung.md` (für beide Wege, einmal pro Anlage), `2-installation-von-hand.md`, `2-installation-intune.md`
+  weiterhin `Doku\`), Nummern geben die Reihenfolge: `1-vorbereitung.md` (für beide Wege, einmal pro Anlage),
+  `2-installation-von-hand.md`, `2-installation-intune.md`
   (neu mit Gerätegruppe in Entra, z. B. „SIEntryDesk-Geräte“), `3-betrieb.md` (dazu „Was wo liegt“ und „Wo die
   Zugänge gespeichert sind“); englisch `1-preparation.md`, `2-install-by-hand.md`, `2-install-intune.md`,
   `3-operation.md`. Je eine Kurzanleitung für beide Wege (im README verlinkt). Überblick: Konfiguration und Zugänge
@@ -51,7 +52,7 @@ Klingelton, „Ton der Tür automatisch einschalten“ pro Benutzer, Konfigurati
   EntryDesk Zugänge“ als alter Name gestrichen. Hinweis in Schritt 7 des Assistenten nennt die neuen Dateien.
 - Korrekturen aus dem Gegenlesen (Polnisch, Englisch) kommen noch dazu.
 
-## 0.10.0 (gebaut und gepusht 12.11., Test offen, kein Tag)
+## 0.10.0 (12.11. gebaut, auf einer Test-VM deutsch und englisch getestet, GitHub-Release Latest, in Intune)
 - **Sprachen** (Anfrage eines Interessenten mit polnischen Benutzern, entschieden 11.11.): `Language` in der
   sientrydesk.json (`de` Standard, `en`, `pl`). Benutzer: Tray-Menü, Klingelfenster, Meldungen in der gewählten
   Sprache. Admin: Prüfen, Protokoll Deutsch bei `de`, sonst Englisch; Einrichtungsassistent und `--help` nach der
