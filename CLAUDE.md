@@ -49,12 +49,13 @@ Auf dem Handy funktioniert es gut, am PC nicht.
   öffentlich). `docs/entwicklung` bleibt Deutsch. Ab 0.10.0 (Entscheid 2026-11-11) gibt es die Oberfläche für
   Benutzer auf Deutsch, Englisch und Polnisch (`Language` in der sientrydesk.json), Prüfen, Protokoll und
   Einrichtungsassistent auf Deutsch oder Englisch, Meldungen und Hilfe der Skripte nur auf Englisch, Admin-Doku in
-  `docs/admin` (Deutsch) und `docs/admin/en` (Englisch). Jeder Text der Programme steht als `Tr.User(de, en, pl)`
+  `docs/admin/de` (Deutsch) und `docs/admin/en` (Englisch). Jeder Text der Programme steht als `Tr.User(de, en, pl)`
   oder `Tr.Admin(de, en)` direkt an seiner Stelle, nur mit String-Literalen. `python3 tools/texts.py <datei>.xlsx`
   zieht alle Texte für das Gegenlesen in eine Tabelle, `publish.sh` prüft mit `--check`, dass jeder lesbar ist.
   Neue Texte immer in allen Sprachen, Polnisch mit `Tr.PlPlural` bei Zahlen.
-- Was Admins für Einrichtung und Betrieb wissen müssen, gehört in `docs/admin/` (`installation.md`, `intune.md`,
-  `betrieb.md`), nicht nur in den Chat. Der Build legt diese Dateien als `Doku\` ins Paket.
+- Was Admins für Einrichtung und Betrieb wissen müssen, gehört in `docs/admin/de/` (`1-vorbereitung.md`,
+  `2-installation-von-hand.md`, `2-installation-intune.md`, `3-betrieb.md`, englisch in `docs/admin/en/`), nicht nur
+  in den Chat. Der Build legt diese Dateien als `Doku\` ins Paket.
 - Ablage: `deploy/` nur ausgelieferte Dateien (`programm/`, `tokens/`), keine Anleitungen.
   `docs/entwicklung/` für Unterlagen zur Weiterentwicklung (Machbarkeitstest, API, Architektur, Backlog).
 

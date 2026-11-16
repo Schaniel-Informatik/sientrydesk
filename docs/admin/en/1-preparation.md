@@ -1,22 +1,20 @@
-# Installation
+# Preparation
 
-For admins. German version: [../installation.md](../installation.md). There are two ways: **by hand** on single PCs
-(this guide) or **via Intune** to a device group ([intune.md](intune.md)). Both need the same prerequisites, the same
-credentials and the same `sientrydesk.json`. Operation, renewal and troubleshooting are in [operation.md](operation.md).
+For admins, once per installation, before the first PC is installed. German version:
+[../de/1-vorbereitung.md](../de/1-vorbereitung.md). Then install: [by hand](2-install-by-hand.md) on single PCs or
+[via Intune](2-install-intune.md) to a device group. Operation, renewal and troubleshooting are in
+[3-operation.md](3-operation.md).
 
 Anything specific to an installation (addresses, names, which password vault holds the credentials) belongs into the
 operations manual of that installation, not here.
 
-## What is where
-| What | Where | Content |
-|---|---|---|
-| Service `SIEntryDesk` | `C:\Program Files\SIEntryDesk\Service` | Holds the credentials, connects to Access and Protect, decides about opening, passes on the live view. Runs as `NT SERVICE\SIEntryDesk` |
-| Tray app `SIEntryDesk.exe` | `C:\Program Files\SIEntryDesk\App` | Ring window, live view, "Open" button. Knows no credentials |
-| Scripts for admins | `C:\Program Files\SIEntryDesk` | `set-tokens.ps1` (renew credentials), `uninstall.ps1`, with Intune `detect.ps1` |
-| Installation configuration | `C:\ProgramData\SIEntryDesk\sientrydesk.json` | Console, certificate pins, doors, expiry dates, language. No secrets |
-| Credentials | `C:\ProgramData\SIEntryDesk\secrets.dat` | Access token and Protect key, encrypted, see [below](#where-the-credentials-are-stored) |
-| Log | `C:\ProgramData\SIEntryDesk\logs` | Rings, openings, live view requests with user. No credentials, no stream addresses |
-| Version, label of the credentials | `HKLM\SOFTWARE\SIEntryDesk` | `Version`, with Intune `TokenLabel`. No secrets |
+## Overview
+There are two ways: **by hand** on single PCs or **via Intune** to a device group. Both need the same prerequisites,
+the same credentials and the same `sientrydesk.json`. Two things go onto every PC, separately from each other:
+- **The configuration** `sientrydesk.json`: console, certificate pins, doors, expiry dates. It contains no secrets, is
+  the same for all PCs and is created once per installation.
+- **The credentials** (Access token and Protect key): by hand `install.ps1` asks for them without echo, via Intune they
+  come with a separate package. On the PC they are stored encrypted, never in `sientrydesk.json`.
 
 ## Prerequisites
 - **PC:** Windows 11, 64-bit. Local administrator for the installation. For talkback a microphone, preferably a
@@ -119,9 +117,9 @@ Windows blocks PowerShell scripts from the internet. Therefore start every scrip
 `powershell -ExecutionPolicy Bypass -File .\<script>.ps1`. This applies only to this call and changes no setting on
 the PC.
 
-## Step 1: create sientrydesk.json
-**The file must be ready before the installation.** `install.ps1` asks for no settings and stops without it with
-"Configuration not found". It contains no secrets and applies to all PCs of an installation.
+## Create sientrydesk.json
+`sientrydesk.json` describes the installation. It is created once and applies to all PCs. During the installation it
+lies next to `install.ps1`, without it the script stops with "Configuration not found".
 
 ### With the setup wizard
 The easiest way. On a Windows PC in the company network or via VPN, directly from the unpacked package, without
@@ -171,58 +169,3 @@ Deviations for a single PC: `C:\ProgramData\SIEntryDesk\sientrydesk.local.json`,
 
 The pins only change when the console gets a new certificate. Then the icon is red, and the log names the received
 fingerprint. First check whether the certificate was really renewed, then adjust the pin.
-
-## Step 2: install
-Put `sientrydesk.json` next to `install.ps1`, then in the unpacked folder, PowerShell **as administrator**:
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -SetTokens
-```
-`-SetTokens` asks for two values without echo:
-1. the Access token
-2. the Protect key, empty = no live view
-
-The script:
-1. checks `sientrydesk.json` (valid JSON, `Host` and `AccessPin` present, `Language` known)
-2. stops running instances of service and app
-3. copies the program and the admin scripts to `C:\Program Files\SIEntryDesk`
-4. sets up the service under its own account `NT SERVICE\SIEntryDesk`, with restart after a crash
-5. creates `C:\ProgramData\SIEntryDesk`, readable only by SYSTEM, administrators and the service
-6. takes over `sientrydesk.json` there
-7. stores the credentials (with `-SetTokens`) or keeps existing ones
-8. registers the autostart for all users, blocks inbound connections of the app in the firewall (rule
-   "SI EntryDesk: no inbound access"), allows the service UDP 47801 from the local subnet (rule "SI EntryDesk:
-   coordination between PCs"), creates the Start menu entry and starts service and app
-
-| Case | Command |
-|---|---|
-| First installation | `powershell -ExecutionPolicy Bypass -File .\install.ps1 -SetTokens` |
-| Update, credentials stay | `powershell -ExecutionPolicy Bypass -File .\install.ps1` |
-| Live view without ringing off on this PC | additionally `-NoLiveView` |
-| Talkback off on this PC | additionally `-NoTalk` |
-| Only renew the credentials | `powershell -ExecutionPolicy Bypass -File "C:\Program Files\SIEntryDesk\set-tokens.ps1"` |
-| Remove | `powershell -ExecutionPolicy Bypass -File "C:\Program Files\SIEntryDesk\uninstall.ps1"`, with `-KeepData` configuration, credentials and logs stay |
-
-Afterwards: icon at the bottom right green, see [operation.md](operation.md#testing-after-the-installation).
-
-## Where the credentials are stored
-Nothing is derived from the tokens for storage, the tokens themselves are stored, encrypted:
-
-| | |
-|---|---|
-| **File** | `C:\ProgramData\SIEntryDesk\secrets.dat` |
-| **Encryption** | Windows DPAPI with the key of the computer and a fixed additional value of the app. Can be decrypted only on this PC, a copy of the file is worthless |
-| **Access** | The folder is readable only by SYSTEM, administrators and the service `NT SERVICE\SIEntryDesk`, standard users cannot get at it |
-| **Who uses them** | Only the service. The tray app knows no tokens, it asks the service via a local connection, e.g. to open |
-
-**Not in the Windows Credential Manager,** because that is per user. The service runs under its own account and needs
-the credentials regardless of who is signed in.
-
-**Limit:** A local administrator can decrypt the file. Therefore no local admin rights for users.
-
-Storing always goes through the service (`SIEntryDesk.Service.exe set-secrets`), whether with `install.ps1 -SetTokens`,
-`set-tokens.ps1` or via Intune with `set-tokens-intune.ps1`.
-
-## Check and help
-After the installation: `SIEntryDesk.exe --check` or right click on the icon → "Check …", see
-[operation.md](operation.md#troubleshooting). `SIEntryDesk.exe --help` and `SIEntryDesk.Service.exe --help` show all
-calls.

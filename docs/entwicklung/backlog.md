@@ -40,6 +40,15 @@ Klingelton, „Ton der Tür automatisch einschalten“ pro Benutzer, Konfigurati
   `TokenLabel`. Paket der Zugänge 1.3. Betroffene PCs: nichts tun, die App mit den Zugängen ist nach ihrer erneuten
   Installation wieder erkannt; ab 0.10.1 passiert es nicht mehr. Das Paket der Zugänge 1.3 muss nicht in Intune, der
   Fehler auf dieser Seite betrifft nur die Anzeige von `Version`.
+- Einrichtungsassistent: Der Speichern-Dialog schlägt den entpackten Paketordner vor (dort, wo `install.ps1` liegt),
+  ausser eine andere sientrydesk.json wurde geladen. Vorher öffnete er meist „Dokumente“.
+- Admin-Doku nach Durchsicht durch Marcel (16.11.) neu aufgeteilt, deutsch jetzt in `docs/admin/de/` (im Paket
+  weiterhin `Doku\`), Nummern geben die Reihenfolge: `1-vorbereitung.md` (für beide Wege, einmal pro Anlage), `2-installation-von-hand.md`, `2-installation-intune.md`
+  (neu mit Gerätegruppe in Entra, z. B. „SIEntryDesk-Geräte“), `3-betrieb.md` (dazu „Was wo liegt“ und „Wo die
+  Zugänge gespeichert sind“); englisch `1-preparation.md`, `2-install-by-hand.md`, `2-install-intune.md`,
+  `3-operation.md`. Je eine Kurzanleitung für beide Wege (im README verlinkt). Überblick: Konfiguration und Zugänge
+  sind getrennt, die Tokens stehen nie in der sientrydesk.json, `-SetTokens` nur bei der Erstinstallation. „SI
+  EntryDesk Zugänge“ als alter Name gestrichen. Hinweis in Schritt 7 des Assistenten nennt die neuen Dateien.
 - Korrekturen aus dem Gegenlesen (Polnisch, Englisch) kommen noch dazu.
 
 ## 0.10.0 (gebaut und gepusht 12.11., Test offen, kein Tag)

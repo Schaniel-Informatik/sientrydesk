@@ -142,12 +142,12 @@ public partial class SetupWindow : Window
         SaveHeading.Text = Tr.Admin("7. Speichern", "7. Save");
         SaveButton.Content = Tr.Admin("sientrydesk.json speichern …", "Save sientrydesk.json …");
         SaveHint.Text = Tr.Admin(
-            "Danach: sientrydesk.json neben install.ps1 legen. Von Hand installieren mit install.ps1 -SetTokens. Per Intune das " +
-            "Programmpaket mit der sientrydesk.json und die Zugänge als eigenes Paket (SIEntryDesk-Tokens), siehe " +
-            "Doku\\installation.md und Doku\\intune.md im Paket.",
-            "Then: put sientrydesk.json next to install.ps1. Install by hand with install.ps1 -SetTokens. Via Intune the " +
-            "program package with sientrydesk.json and the credentials as a separate package (SIEntryDesk-Tokens), see " +
-            "Doku\\en\\installation.md and Doku\\en\\intune.md in the package.");
+            "Danach: sientrydesk.json neben install.ps1 legen. Von Hand installieren mit install.ps1 -SetTokens, siehe " +
+            "Doku\\2-installation-von-hand.md. Per Intune das Programmpaket mit der sientrydesk.json und die Zugänge als " +
+            "eigenes Paket (SIEntryDesk-Tokens), siehe Doku\\2-installation-intune.md.",
+            "Then: put sientrydesk.json next to install.ps1. Install by hand with install.ps1 -SetTokens, see " +
+            "Doku\\en\\2-install-by-hand.md. Via Intune the program package with sientrydesk.json and the credentials as a " +
+            "separate package (SIEntryDesk-Tokens), see Doku\\en\\2-install-intune.md.");
     }
 
     private UiLanguage SelectedLanguage =>
@@ -686,12 +686,25 @@ public partial class SetupWindow : Window
             Filter = ConfigFilter,
             OverwritePrompt = true,
         };
-        // Suggest next to the loaded file, except for the installed one: the next update overwrites it.
+        // Suggest next to the loaded file, except for the installed one: the next update overwrites it. Otherwise the
+        // unpacked package, so that the file lands next to install.ps1.
         if (_loadedPath is not null && !string.Equals(_loadedPath, InstalledConfigPath, StringComparison.OrdinalIgnoreCase))
             dialog.InitialDirectory = Path.GetDirectoryName(_loadedPath);
+        else if (PackageFolder() is { } package)
+            dialog.InitialDirectory = package;
         if (dialog.ShowDialog(this) != true)
             return;
         File.WriteAllText(dialog.FileName, SetupChecks.ToConfigJson(options, DateTime.Now), new UTF8Encoding(false));
         ShowLine(SaveResult, Mark.Ok, Tr.Admin($"Gespeichert: {dialog.FileName}", $"Saved: {dialog.FileName}"));
+    }
+
+    /// <summary>
+    /// Folder of the unpacked package (parent of App\) if install.ps1 lies there. Not for the installed app, its parent
+    /// folder has no install.ps1.
+    /// </summary>
+    private static string? PackageFolder()
+    {
+        var parent = Directory.GetParent(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar))?.FullName;
+        return parent is not null && File.Exists(Path.Combine(parent, "install.ps1")) ? parent : null;
     }
 }

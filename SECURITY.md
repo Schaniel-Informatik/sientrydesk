@@ -24,4 +24,4 @@ Only the latest release is supported.
   UniFi Protect API works.
 - Only official UniFi Access / Protect APIs are used. No telemetry.
 
-Details (German): [docs/admin/installation.md](docs/admin/installation.md), [docs/admin/betrieb.md](docs/admin/betrieb.md).
+Details (German): [docs/admin/de/1-vorbereitung.md](docs/admin/de/1-vorbereitung.md), [docs/admin/de/3-betrieb.md](docs/admin/de/3-betrieb.md).

@@ -1,8 +1,8 @@
-# Verteilung mit Intune
+# Installation per Intune
 
-English version: [en/intune.md](en/intune.md). Voraussetzungen, Zugänge und `sientrydesk.json` wie in
-[installation.md](installation.md). Bedienung und Störungen in
-[betrieb.md](betrieb.md).
+Für Admins, an eine Gerätegruppe. English version: [../en/2-install-intune.md](../en/2-install-intune.md). Vorher
+[1-vorbereitung.md](1-vorbereitung.md): Zugänge anlegen und `sientrydesk.json` erstellen. Bedienung und Störungen in
+[3-betrieb.md](3-betrieb.md).
 
 Zwei Win32-Apps an dieselbe **Gerätegruppe** (nicht Benutzer), damit die Zugänge nur auf den vorgesehenen Geräten
 liegen und die App für jeden Benutzer dieser Geräte startet:
@@ -10,7 +10,7 @@ liegen und die App für jeden Benutzer dieser Geräte startet:
 | Intune-App | Aus der Datei | Dazu kommt | Wird erneuert |
 |---|---|---|---|
 | **SI EntryDesk** | `SIEntryDesk-<Version>-win-x64.zip` | `sientrydesk.json` der Anlage | bei jedem Software-Update |
-| **SI EntryDesk Tokens** (früher „SI EntryDesk Zugänge“) | `SIEntryDesk-Tokens-<Version>.zip` (eigene Version, z. B. 1.1) | `tokens.txt` mit den Zugängen | jährlich mit den Zugängen |
+| **SI EntryDesk Tokens** | `SIEntryDesk-Tokens-<Version>.zip` (eigene Version, z. B. 1.1) | `tokens.txt` mit den Zugängen | jährlich mit den Zugängen |
 
 Zwei ZIP-Dateien, zwei Ordner, je ein Vorbereitungsskript (`prepare-intune.ps1`). Das Paket der Zugänge hat eine eigene Version
 und ändert sich selten. Ein verteiltes Paket der Zugänge passt auch zu neuen Programmversionen, es wird nur bei der
@@ -18,13 +18,31 @@ jährlichen Erneuerung neu erstellt oder wenn die Release-Notes es verlangen. So
 Programmpaket, und ein Software-Update berührt sie nicht. Die Skripte geben ab 0.10.0 (Programm) bzw. 1.1 (Zugänge)
 englische Meldungen aus, die Einstellungen für Intune zeigen sie mit den englischen Begriffen von Intune.
 
+## Kurzanleitung
+Vorher [1-vorbereitung.md](1-vorbereitung.md): Zugänge anlegen und `sientrydesk.json` erstellen.
+1. Gerätegruppe in Entra anlegen, `IntuneWinAppUtil.exe` bereitlegen ([Details](#vorbereitung)).
+2. `SIEntryDesk-<Version>-win-x64.zip` entpacken, `sientrydesk.json` neben `install.ps1` legen, Doppelklick auf
+   `prepare-intune.cmd`. Die `.intunewin` in Intune als Win32-App „SI EntryDesk“ hochladen, Einstellungen wie
+   angezeigt, Zuweisung an die Gerätegruppe ([Details](#app-1-si-entrydesk)).
+3. `SIEntryDesk-Tokens-<Version>.zip` entpacken, `tokens.example.txt` als `tokens.txt` kopieren, Token und Schlüssel
+   eintragen, Doppelklick auf `prepare-intune.cmd`. Als Win32-App „SI EntryDesk Tokens <Kennung>“ hochladen,
+   Einstellungen wie angezeigt, abhängig von „SI EntryDesk“, Zuweisung an dieselbe Gerätegruppe
+   ([Details](#app-2-si-entrydesk-tokens)).
+4. Auf einem PC der Gruppe: Symbol unten rechts grün, Rechtsklick → „Testklingeln (nur dieser PC)“
+   ([Testen](3-betrieb.md#testen-nach-der-installation)).
+
+Update: in der App „SI EntryDesk“ Paketdatei und Erkennungsskript ersetzen, nie eine neue App mit Supersedence
+([Software-Update](#software-update)).
+
 ## Vorbereitung
+- **Gerätegruppe** in Entra ID: Entra Admin Center → Gruppen → Alle Gruppen → Neue Gruppe. Gruppentyp **Sicherheit**,
+  Name z. B. „SIEntryDesk-Geräte“, Mitgliedschaftstyp **Zugewiesen**, unter Mitglieder die PCs hinzufügen. Zum
+  Testen zuerst eine Gruppe mit einem einzigen PC. Weitere PCs kommen später einfach in die Gruppe.
 - **Microsoft Win32 Content Prep Tool** (`IntuneWinAppUtil.exe`) auf dem Windows-PC, auf dem die Pakete entstehen,
   neben die entpackten Ordner legen. `prepare-intune.ps1` findet es dort, im Suchpfad oder unter Downloads.
-- **Gerätegruppe** in Entra ID, z. B. „SIEntryDesk-Geräte“. Zum Testen zuerst eine Gruppe mit einem einzigen Gerät.
 - `sientrydesk.json` der Anlage, am einfachsten mit dem Einrichtungsassistenten (`SIEntryDesk.exe --setup`).
   Eine bestehende vor dem Packen prüfen: `SIEntryDesk.exe --setup <Pfad>\sientrydesk.json`, siehe
-  [installation.md](installation.md#schritt-1-sientrydeskjson-erstellen).
+  [1-vorbereitung.md](1-vorbereitung.md#sientrydeskjson-erstellen).
 
 ## App 1: SI EntryDesk
 1. `SIEntryDesk-<Version>-win-x64.zip` entpacken, `sientrydesk.json` in den Ordner neben `install.ps1` legen.
@@ -57,7 +75,7 @@ allen angemeldeten Sitzungen. Die Benutzer merken vom Update höchstens ein kurz
 Intune startet den Installationsbefehl als 32-Bit-Prozess. Die Skripte wechseln selbst in die 64-Bit-PowerShell,
 der Befehl bleibt deshalb einfach `powershell.exe …`.
 
-## App 2: SI EntryDesk Zugänge
+## App 2: SI EntryDesk Tokens
 1. `SIEntryDesk-Tokens-<Version>.zip` entpacken, am besten auf einem vertrauenswürdigen Admin-PC.
 2. Im entpackten Ordner `tokens.example.txt` als `tokens.txt` kopieren und die Werte direkt hinter `access=` und
    `protect=` einsetzen, ohne Leerzeichen, Anführungszeichen oder `<>`. Die Zeilen mit `#` dürfen bleiben:
@@ -67,8 +85,8 @@ der Befehl bleibt deshalb einfach `powershell.exe …`.
    ```
 3. Im selben Ordner **Doppelklick auf `prepare-intune.cmd`** und die Kennung der Zugänge (Jahr-Monat) bestätigen.
    Es prüft `tokens.txt` (Fehler mit Zeilennummer, nie mit Inhalt), erstellt neben dem Ordner
-   `Intune-SIEntryDesk-Tokens-2026-09` mit `SIEntryDesk-Tokens-2026-09.intunewin` (bis Version 1.0:
-   `…-Zugaenge-…`), **löscht `tokens.txt`** und zeigt die Einstellungen.
+   `Intune-SIEntryDesk-Tokens-2026-09` mit `SIEntryDesk-Tokens-2026-09.intunewin`, **löscht `tokens.txt`** und
+   zeigt die Einstellungen.
 4. In Intune als Win32-App hinzufügen, Name z. B. „SI EntryDesk Tokens 2026-09“:
 
 | Einstellung | Wert |
@@ -106,9 +124,9 @@ Problem. Ein Testgerät sofort aktualisieren: Sperre zurücksetzen wie unter
 „SI EntryDesk“.
 
 ## Zugänge jährlich erneuern
-1. Neue Zugänge anlegen ([Rechte wie bei der Installation](installation.md#zugänge-anlegen)). Aus dem aktuellen `SIEntryDesk-Tokens-<Version>.zip` wie oben ein
+1. Neue Zugänge anlegen ([Rechte wie bei der Installation](1-vorbereitung.md#zugänge-anlegen)). Aus dem aktuellen `SIEntryDesk-Tokens-<Version>.zip` wie oben ein
    neues Paket mit `prepare-intune.ps1 -Label 2027-09` erstellen, App „SI EntryDesk Tokens 2027-09“.
-2. In Intune als neue App anlegen, die die bisherige App mit den Zugängen (z. B. „SI EntryDesk Zugänge 2026-09“) per
+2. In Intune als neue App anlegen, die die bisherige App mit den Zugängen (z. B. „SI EntryDesk Tokens 2026-09“) per
    **Ablösung** ersetzt, *ohne* Deinstallation.
 3. Die neuen Ablaufdaten in der `sientrydesk.json` nachführen und mit der App SI EntryDesk verteilen, siehe
    Software-Update.

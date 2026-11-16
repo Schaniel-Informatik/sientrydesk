@@ -30,10 +30,10 @@ python3 tools/texts.py --check
 common=(-c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:DebugType=none --nologo -v quiet)
 dotnet publish src/SIEntryDesk.Service "${common[@]}" -o "$out/Service"
 dotnet publish src/SIEntryDesk.App "${common[@]}" -o "$out/App"
-# deploy/ contains only shipped files, the admin guides come from docs/admin into Doku/ (German) and Doku/en/.
+# deploy/ contains only shipped files, the admin guides come from docs/admin/de into Doku/ (German) and docs/admin/en into Doku/en/.
 cp deploy/programm/* "$out/"
 mkdir -p "$out/Doku/en" "$tokensOut"
-cp docs/admin/*.md THIRD-PARTY-NOTICES.md "$out/Doku/"
+cp docs/admin/de/*.md THIRD-PARTY-NOTICES.md "$out/Doku/"
 cp docs/admin/en/*.md "$out/Doku/en/"
 cp deploy/tokens/* "$tokensOut/"
 

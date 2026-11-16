@@ -1,7 +1,8 @@
-# Distribution with Intune
+# Installation via Intune
 
-German version: [../intune.md](../intune.md). Prerequisites, credentials and `sientrydesk.json` as in
-[installation.md](installation.md). Operation and troubleshooting in [operation.md](operation.md).
+For admins, to a device group. German version: [../de/2-installation-intune.md](../de/2-installation-intune.md). First
+[1-preparation.md](1-preparation.md): create the credentials and `sientrydesk.json`. Operation and troubleshooting in
+[3-operation.md](3-operation.md).
 
 Two Win32 apps assigned to the same **device group** (not users), so that the credentials exist only on the intended
 devices and the app starts for every user of these devices:
@@ -16,13 +17,30 @@ version and changes rarely. A distributed credentials package also fits newer pr
 again at the yearly renewal or when the release notes ask for it. This way the credentials are never in the program
 package, and a software update does not touch them.
 
+## Quick start
+First [1-preparation.md](1-preparation.md): create the credentials and `sientrydesk.json`.
+1. Create the device group in Entra, put `IntuneWinAppUtil.exe` in place ([details](#preparation)).
+2. Unpack `SIEntryDesk-<version>-win-x64.zip`, put `sientrydesk.json` next to `install.ps1`, double-click
+   `prepare-intune.cmd`. Upload the `.intunewin` in Intune as Win32 app "SI EntryDesk", settings as shown, assign it to
+   the device group ([details](#app-1-si-entrydesk)).
+3. Unpack `SIEntryDesk-Tokens-<version>.zip`, copy `tokens.example.txt` to `tokens.txt`, enter token and key,
+   double-click `prepare-intune.cmd`. Upload as Win32 app "SI EntryDesk Tokens <label>", settings as shown, depending
+   on "SI EntryDesk", assign it to the same device group ([details](#app-2-si-entrydesk-tokens)).
+4. On a PC of the group: icon at the bottom right green, right click → "Test ring (this PC only)"
+   ([testing](3-operation.md#testing-after-the-installation)).
+
+Update: in the app "SI EntryDesk" replace package file and detection script, never a new app with supersedence
+([software update](#software-update)).
+
 ## Preparation
+- **Device group** in Entra ID: Entra admin center → Groups → All groups → New group. Group type **Security**, name
+  e.g. "SIEntryDesk devices", membership type **Assigned**, add the PCs under Members. For testing first a group
+  with a single PC. More PCs are simply added to the group later.
 - **Microsoft Win32 Content Prep Tool** (`IntuneWinAppUtil.exe`) on the Windows PC where the packages are created, next
   to the unpacked folders. `prepare-intune.ps1` finds it there, in the path or under Downloads.
-- **Device group** in Entra ID, e.g. "SIEntryDesk devices". For testing first a group with a single device.
 - `sientrydesk.json` of the installation, easiest with the setup wizard (`SIEntryDesk.exe --setup`). Check an existing
   one before packing: `SIEntryDesk.exe --setup <path>\sientrydesk.json`, see
-  [installation.md](installation.md#step-1-create-sientrydeskjson).
+  [1-preparation.md](1-preparation.md#create-sientrydeskjson).
 
 ## App 1: SI EntryDesk
 1. Unpack `SIEntryDesk-<version>-win-x64.zip`, put `sientrydesk.json` into the folder next to `install.ps1`.
@@ -103,7 +121,7 @@ and the old check. For the users the day of delay is no problem. To update a tes
 as under [Retry a failed app immediately](#retry-a-failed-app-immediately), only with the app ID of "SI EntryDesk".
 
 ## Renew the credentials yearly
-1. Create new credentials ([permissions as for the installation](installation.md#create-the-credentials)). From the
+1. Create new credentials ([permissions as for the installation](1-preparation.md#create-the-credentials)). From the
    current `SIEntryDesk-Tokens-<version>.zip` create a new package as above with `prepare-intune.ps1 -Label 2027-09`,
    app "SI EntryDesk Tokens 2027-09".
 2. Create it in Intune as a new app that replaces the previous app with the credentials by **supersedence**, *without*

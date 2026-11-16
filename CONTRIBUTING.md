@@ -31,7 +31,7 @@ Against a real console (VPN or local network), credentials only from environment
 
 Code comments are in English, the design notes in `docs/entwicklung` in German. The user interface exists in German,
 English and Polish, check window, log and setup wizard in German and English, script messages in English, admin guides
-in `docs/admin` (German) and `docs/admin/en` (English). Every text of the programs is written where it is used, as
+in `docs/admin/de` (German) and `docs/admin/en` (English). Every text of the programs is written where it is used, as
 `Tr.User(de, en, pl)` or `Tr.Admin(de, en)` with string literals only. `python3 tools/texts.py texts.xlsx` collects
 them into a table for proofreading.
 

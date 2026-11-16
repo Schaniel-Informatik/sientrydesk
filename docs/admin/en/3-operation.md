@@ -1,9 +1,9 @@
 # Operation
 
 For admins: use (also as a basis for introducing it to the users), testing, yearly renewal of the credentials,
-troubleshooting. Installation in [installation.md](installation.md), distribution in [intune.md](intune.md). German
-version: [../betrieb.md](../betrieb.md). The texts for the users exist in German, English and Polish
-([Language](installation.md#language)), the English ones are quoted here.
+troubleshooting. Preparation in [1-preparation.md](1-preparation.md), installation [by hand](2-install-by-hand.md)
+or [via Intune](2-install-intune.md). German version: [../de/3-betrieb.md](../de/3-betrieb.md). The texts for the users exist
+in German, English and Polish ([Language](1-preparation.md#language)), the English ones are quoted here.
 
 ## Use
 Bell icon at the bottom right, possibly under the arrow ^ in the taskbar.
@@ -17,7 +17,7 @@ answers in the mobile app, it closes everywhere ("Answered elsewhere"). **If som
 0.9.0), the other PCs show in orange "● mmuster is talking (PC FRONTDESK-01)", and the ringtone stops. The window stays
 open, talking and opening still work, in case that person walks away. Shown is who pressed first. On the PC where
 someone talks nothing changes. This only works between PCs in the same network segment
-([installation.md](installation.md#prerequisites)).
+([1-preparation.md](1-preparation.md#prerequisites)).
 
 **Ringing per door** (right click or left click → Settings …, then door → choice; applies to the signed-in user): per
 door "immediately" (default), "after 10 s" or "off". The setting is shown in the menu with the door, e.g.
@@ -27,7 +27,7 @@ in this time (also by talking at another PC) or the visitor hangs up, nothing ap
 in the menu. Calls not shown this way do not count as missed. Deviations are also shown in the text at the icon (mouse
 over it). Example: at the front desk the main door rings immediately, a side door after 10 s. This is a convenience,
 not a lock. If a door should not be available on a PC at all (not even for opening), it belongs into `Doors` of
-sientrydesk.json ([installation.md](installation.md)).
+sientrydesk.json ([1-preparation.md](1-preparation.md)).
 
 "Sound on" in the ring window switches on the sound of the door and switches off the ringtone. After the end of a call
 the window stays open for 10 s. If the visitor hung up (e.g. pressed twice) or nobody answered, opening is still
@@ -73,14 +73,25 @@ at a PC and keep ringing until someone opens or the call ends. During a Teams me
 
 ## Renew the credentials yearly
 Without interruption, because the old credential stays valid until the end. Via Intune:
-[intune.md](intune.md#renew-the-credentials-yearly). By hand:
-1. Create a new Access token and a new Protect key ([permissions as for the installation](installation.md#create-the-credentials),
+[2-install-intune.md](2-install-intune.md#renew-the-credentials-yearly). By hand:
+1. Create a new Access token and a new Protect key ([permissions as for the installation](1-preparation.md#create-the-credentials),
    1 year) and store them in the password manager.
 2. On every PC: `powershell -ExecutionPolicy Bypass -File "C:\Program Files\SIEntryDesk\set-tokens.ps1"`.
 3. Enter the new expiry dates in sientrydesk.json and distribute it with `install.ps1`.
 4. Check: icon green, live view from the menu, ring once.
 5. Only then delete the old token and the old key.
 6. Note it in the operations manual of the installation.
+
+## What is where
+| What | Where | Content |
+|---|---|---|
+| Service `SIEntryDesk` | `C:\Program Files\SIEntryDesk\Service` | Holds the credentials, connects to Access and Protect, decides about opening, passes on the live view. Runs as `NT SERVICE\SIEntryDesk` |
+| Tray app `SIEntryDesk.exe` | `C:\Program Files\SIEntryDesk\App` | Ring window, live view, "Open" button. Knows no credentials |
+| Scripts for admins | `C:\Program Files\SIEntryDesk` | `set-tokens.ps1` (renew credentials), `uninstall.ps1`, with Intune `detect.ps1` |
+| Installation configuration | `C:\ProgramData\SIEntryDesk\sientrydesk.json` | Console, certificate pins, doors, expiry dates, language. No secrets |
+| Credentials | `C:\ProgramData\SIEntryDesk\secrets.dat` | Access token and Protect key, encrypted, see [below](#where-the-credentials-are-stored) |
+| Log | `C:\ProgramData\SIEntryDesk\logs` | Rings, openings, live view requests with user. No credentials, no stream addresses |
+| Version, label of the credentials | `HKLM\SOFTWARE\SIEntryDesk` | `Version`, with Intune `TokenLabel`. No secrets |
 
 ## Troubleshooting
 **First check:** right click on the icon → "Check …" or `SIEntryDesk.exe --check`. The window is in English for
@@ -116,14 +127,14 @@ ticket or an email. Whether the sound arrives at the door during talkback the ch
 
 **Service log** (readable only by administrators): `C:\ProgramData\SIEntryDesk\logs\service-YYYYMMDD.log`, German for
 German installations, otherwise English. It contains door names, but no tokens and no stream addresses. Installation
-via Intune: `C:\Windows\Temp\SIEntryDesk-install.log`, more in [intune.md](intune.md#control).
+via Intune: `C:\Windows\Temp\SIEntryDesk-install.log`, more in [2-install-intune.md](2-install-intune.md#control).
 
 **Check the configuration:** `SIEntryDesk.exe --setup` with "Load installed configuration", see
-[installation.md](installation.md#with-the-setup-wizard).
+[1-preparation.md](1-preparation.md#with-the-setup-wizard).
 
 ## Security and limits
 - **The permissions of UniFi Access do not apply.** Whoever is signed in at a PC with SI EntryDesk can open during a
-  call. Access control is the choice of PCs, see [installation.md](installation.md#who-may-open-the-pc-not-the-person).
+  call. Access control is the choice of PCs, see [1-preparation.md](1-preparation.md#who-may-open-the-pc-not-the-person).
 - Whoever is **local administrator** on a PC can read the credentials from `secrets.dat` and open all doors with them.
   Standard users cannot. Therefore: no local admin rights for users, BitLocker, LAPS.
 - The app opens only during a call or up to 10 s after it (after "Visitor hung up" or "Nobody answered"). The service
@@ -134,3 +145,21 @@ via Intune: `C:\Windows\Temp\SIEntryDesk-install.log`, more in [intune.md](intun
   nothing more than the display and stopping the ringtone.
 - The live view runs only via the checked TLS connection of the service. The app gets a one-time address on 127.0.0.1
   that ends with the call or after the set duration.
+
+### Where the credentials are stored
+Nothing is derived from the tokens for storage, the tokens themselves are stored, encrypted:
+
+| | |
+|---|---|
+| **File** | `C:\ProgramData\SIEntryDesk\secrets.dat` |
+| **Encryption** | Windows DPAPI with the key of the computer and a fixed additional value of the app. Can be decrypted only on this PC, a copy of the file is worthless |
+| **Access** | The folder is readable only by SYSTEM, administrators and the service `NT SERVICE\SIEntryDesk`, standard users cannot get at it |
+| **Who uses them** | Only the service. The tray app knows no tokens, it asks the service via a local connection, e.g. to open |
+
+**Not in the Windows Credential Manager,** because that is per user. The service runs under its own account and needs
+the credentials regardless of who is signed in.
+
+**Limit:** A local administrator can decrypt the file. Therefore no local admin rights for users.
+
+Storing always goes through the service (`SIEntryDesk.Service.exe set-secrets`), whether with `install.ps1 -SetTokens`,
+`set-tokens.ps1` or via Intune with `set-tokens-intune.ps1`.

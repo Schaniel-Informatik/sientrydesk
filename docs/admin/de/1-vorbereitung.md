@@ -1,22 +1,21 @@
-# Installation
+# Vorbereitung
 
-Für Admins. English version: [en/installation.md](en/installation.md). Es gibt zwei Wege: **von Hand** auf einzelnen PCs (diese Anleitung) oder **per Intune** an eine
-Gerätegruppe ([intune.md](intune.md)). Beide brauchen dieselben Voraussetzungen, dieselben Zugänge und dieselbe
-`sientrydesk.json`. Bedienung, Erneuerung und Störungen stehen in [betrieb.md](betrieb.md).
+Für Admins, einmal pro Anlage, bevor der erste PC installiert wird. English version:
+[../en/1-preparation.md](../en/1-preparation.md). Danach installieren: [von Hand](2-installation-von-hand.md) auf einzelnen
+PCs oder [per Intune](2-installation-intune.md) an eine Gerätegruppe. Bedienung, Erneuerung und Störungen stehen in
+[3-betrieb.md](3-betrieb.md).
 
 Anlagenspezifisches (Adressen, Namen, wo die Zugänge in welchem Passwort-Tresor liegen) gehört ins Betriebshandbuch
 der Anlage, nicht hierher.
 
-## Was wo liegt
-| Was | Wo | Inhalt |
-|---|---|---|
-| Dienst `SIEntryDesk` | `C:\Program Files\SIEntryDesk\Service` | Hält die Zugänge, verbindet sich mit Access und Protect, entscheidet über das Öffnen, gibt das Livebild weiter. Läuft unter `NT SERVICE\SIEntryDesk` |
-| Tray-App `SIEntryDesk.exe` | `C:\Program Files\SIEntryDesk\App` | Klingelfenster, Livebild, Knopf „Öffnen“. Kennt keine Zugänge |
-| Skripte für Admins | `C:\Program Files\SIEntryDesk` | `set-tokens.ps1` (Zugänge erneuern), `uninstall.ps1`, bei Intune `detect.ps1` |
-| Anlagen-Konfiguration | `C:\ProgramData\SIEntryDesk\sientrydesk.json` | Konsole, Zertifikats-Pins, Türen, Ablaufdaten. Keine Geheimnisse |
-| Zugänge | `C:\ProgramData\SIEntryDesk\secrets.dat` | Access-Token und Protect-Schlüssel, verschlüsselt, siehe [unten](#wo-die-zugänge-gespeichert-sind) |
-| Protokoll | `C:\ProgramData\SIEntryDesk\logs` | Klingeln, Öffnen, Livebild-Abrufe mit Benutzer. Keine Zugänge, keine Stream-Adressen |
-| Version, Kennung der Zugänge | `HKLM\SOFTWARE\SIEntryDesk` | `Version`, bei Intune `TokenLabel`. Keine Geheimnisse |
+## Überblick
+Es gibt zwei Wege: **von Hand** auf einzelnen PCs oder **per Intune** an eine Gerätegruppe. Beide brauchen dieselben
+Voraussetzungen, dieselben Zugänge und dieselbe `sientrydesk.json`. Auf jeden PC kommen zwei Dinge, getrennt
+voneinander:
+- **Die Konfiguration** `sientrydesk.json`: Konsole, Zertifikats-Pins, Türen, Ablaufdaten. Sie enthält keine
+  Geheimnisse, ist für alle PCs gleich und wird einmal pro Anlage erstellt.
+- **Die Zugänge** (Access-Token und Protect-Schlüssel): Von Hand fragt `install.ps1` sie verdeckt ab, per Intune
+  kommen sie mit einem eigenen Paket. Auf dem PC liegen sie verschlüsselt, nie in der `sientrydesk.json`.
 
 ## Voraussetzungen
 - **PC:** Windows 11, 64 Bit. Für die Installation lokaler Administrator. Für Gegensprechen ein Mikrofon, am besten
@@ -109,7 +108,7 @@ Der Build liefert zwei ZIP-Dateien:
 | Datei | Inhalt | Wofür |
 |---|---|---|
 | `SIEntryDesk-<Version>-win-x64.zip` | `App\`, `Service\`, `install.ps1`, `uninstall.ps1`, `set-tokens.ps1`, `prepare-intune.ps1`, `sientrydesk.example.json`, `Doku\` | Installation von Hand und Intune-App „SI EntryDesk“ |
-| `SIEntryDesk-Tokens-<Version>.zip` | `set-tokens-intune.ps1`, `prepare-intune.ps1`, `prepare-intune.cmd`, `tokens.example.txt` | nur für die Intune-App mit den Zugängen („SI EntryDesk Tokens“, früher „SI EntryDesk Zugänge“), eigene Version, ändert sich selten |
+| `SIEntryDesk-Tokens-<Version>.zip` | `set-tokens-intune.ps1`, `prepare-intune.ps1`, `prepare-intune.cmd`, `tokens.example.txt` | nur für die Intune-App mit den Zugängen („SI EntryDesk Tokens“), eigene Version, ändert sich selten |
 
 Für die Installation von Hand braucht es nur das Programmpaket.
 
@@ -117,9 +116,9 @@ PowerShell-Skripte aus dem Internet blockiert Windows. Deshalb jedes Skript so s
 `powershell -ExecutionPolicy Bypass -File .\<skript>.ps1`. Das gilt nur für diesen Aufruf und ändert keine
 Einstellung am PC.
 
-## Schritt 1: sientrydesk.json erstellen
-**Die Datei muss vor der Installation fertig sein.** `install.ps1` fragt keine Einstellungen ab und bricht ohne sie
-mit „Configuration not found“ ab. Sie enthält keine Geheimnisse und gilt für alle PCs einer Anlage.
+## sientrydesk.json erstellen
+Die `sientrydesk.json` beschreibt die Anlage. Sie wird einmal erstellt und gilt für alle PCs. Bei der Installation
+liegt sie neben `install.ps1`, ohne sie bricht das Skript mit „Configuration not found“ ab.
 
 ### Mit dem Einrichtungsassistenten
 Der einfachste Weg. Auf einem Windows-PC im Firmennetz oder über VPN, direkt aus dem entpackten Paket, ohne
@@ -170,58 +169,3 @@ oder `{ "Talkback": false }` (der Installer schreibt sie mit `-NoLiveView` bzw. 
 
 Die Pins ändern sich nur, wenn die Konsole ein neues Zertifikat bekommt. Dann ist das Symbol rot, und das Protokoll
 nennt den erhaltenen Fingerabdruck. Erst prüfen, ob das Zertifikat wirklich erneuert wurde, dann den Pin anpassen.
-
-## Schritt 2: Installieren
-`sientrydesk.json` neben `install.ps1` legen, dann im entpackten Ordner, PowerShell **als Administrator**:
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -SetTokens
-```
-`-SetTokens` fragt verdeckt zwei Werte ab:
-1. den Access-Token
-2. den Protect-Schlüssel, leer = kein Livebild
-
-Das Skript richtet ein:
-1. prüft die `sientrydesk.json` (gültiges JSON, `Host` und `AccessPin` vorhanden, `Language` bekannt)
-2. beendet laufende Instanzen von Dienst und App
-3. kopiert Programm und Admin-Skripte nach `C:\Program Files\SIEntryDesk`
-4. richtet den Dienst unter dem eigenen Konto `NT SERVICE\SIEntryDesk` ein, mit Neustart bei Absturz
-5. legt `C:\ProgramData\SIEntryDesk` an, lesbar nur für SYSTEM, Administratoren und den Dienst
-6. übernimmt die `sientrydesk.json` dorthin
-7. speichert die Zugänge (mit `-SetTokens`) oder lässt vorhandene stehen
-8. trägt den Autostart für alle Benutzer ein, sperrt eingehende Verbindungen der App in der Firewall (Regel
-   „SI EntryDesk: no inbound access“), erlaubt dem Dienst UDP 47801 aus dem lokalen Subnetz (Regel „SI EntryDesk:
-   coordination between PCs“), legt den Eintrag im Startmenü an und startet Dienst und App. Die Regeln heissen ab
-   0.10.0 englisch, die deutschen Namen früherer Versionen räumt das Skript weg
-
-| Fall | Befehl |
-|---|---|
-| Erstinstallation | `powershell -ExecutionPolicy Bypass -File .\install.ps1 -SetTokens` |
-| Update, Zugänge bleiben | `powershell -ExecutionPolicy Bypass -File .\install.ps1` |
-| Livebild ohne Klingeln auf diesem PC aus | zusätzlich `-NoLiveView` |
-| Gegensprechen auf diesem PC aus | zusätzlich `-NoTalk` |
-| Nur die Zugänge erneuern | `powershell -ExecutionPolicy Bypass -File "C:\Program Files\SIEntryDesk\set-tokens.ps1"` |
-| Entfernen | `powershell -ExecutionPolicy Bypass -File "C:\Program Files\SIEntryDesk\uninstall.ps1"`, mit `-KeepData` bleiben Konfiguration, Zugänge und Protokolle |
-
-Danach: Symbol unten rechts grün, siehe [betrieb.md](betrieb.md#testen-nach-der-installation).
-
-## Wo die Zugänge gespeichert sind
-Aus den Tokens wird nichts abgeleitet, gespeichert werden die Tokens selbst, verschlüsselt:
-
-| | |
-|---|---|
-| **Datei** | `C:\ProgramData\SIEntryDesk\secrets.dat` |
-| **Verschlüsselung** | Windows DPAPI mit dem Schlüssel des Computers und einem festen Zusatzwert der App. Nur auf diesem PC zu entschlüsseln, kopiert ist die Datei wertlos |
-| **Zugriff** | Der Ordner ist nur für SYSTEM, Administratoren und den Dienst `NT SERVICE\SIEntryDesk` lesbar, Standardbenutzer kommen nicht heran |
-| **Wer sie verwendet** | Nur der Dienst. Die Tray-App kennt keine Tokens, sie bittet den Dienst über eine lokale Verbindung, z. B. um das Öffnen |
-
-**Nicht in der Windows-Anmeldeinformationsverwaltung,** weil die pro Benutzer ist. Der Dienst läuft unter einem
-eigenen Konto und braucht die Zugänge unabhängig davon, wer angemeldet ist.
-
-**Grenze:** Ein lokaler Administrator kann die Datei entschlüsseln. Deshalb keine lokalen Adminrechte für Benutzer.
-
-Gespeichert wird immer über den Dienst (`SIEntryDesk.Service.exe set-secrets`), egal ob mit `install.ps1 -SetTokens`,
-`set-tokens.ps1` oder per Intune mit `set-tokens-intune.ps1`.
-
-## Prüfen und Hilfe
-Nach der Installation: `SIEntryDesk.exe --check` oder Rechtsklick auf das Symbol → „Prüfen …“, siehe
-[betrieb.md](betrieb.md#störungen). `SIEntryDesk.exe --help` und `SIEntryDesk.Service.exe --help` zeigen alle Aufrufe.

@@ -5,8 +5,8 @@
 > The other PCs show who is already talking, and the window closes everywhere once someone answers on the mobile app.
 > It uses only the official UniFi Access Developer API and UniFi Protect Integration API. Not affiliated with
 > Ubiquiti; UniFi is a trademark of Ubiquiti Inc. Tested with G6 Pro Entry and G6 Entry door stations and UA Hub Door.
-> User interface in German, English or Polish; admin guides in German and English ([docs/admin/en](docs/admin/en)),
-> design notes in German. MIT licensed, provided "as is".
+> User interface in German, English or Polish; admin guides in German and English ([docs/admin/en](docs/admin/en),
+> [quick start](docs/admin/en/2-install-by-hand.md#quick-start)), design notes in German. MIT licensed, provided "as is".
 > Note: UniFi Access user permissions do not apply, the official API only offers site-wide tokens, so access control
 > is the choice of PCs it runs on (see SECURITY.md).
 > Releases are currently not code-signed, so Windows SmartScreen may warn; distribution via Intune is unaffected.
@@ -23,18 +23,20 @@ an einem PC mit dem Besucher, zeigen die anderen PCs, wer. Nimmt jemand in der M
 Protect Integration API).
 
 Stand: Pilot, seit Oktober 2026 an einer Anlage im Einsatz (Version 0.6.1, verteilt über Intune). Downloads unter
-[Releases](https://github.com/Schaniel-Informatik/sientrydesk/releases).
+[Releases](https://github.com/Schaniel-Informatik/sientrydesk/releases), Installation in Kürze in der
+[Kurzanleitung](docs/admin/de/2-installation-von-hand.md#kurzanleitung).
 Unabhängiger Code-Review durch bee it im Oktober 2026 (Version 0.6.1), Gesamturteil 5 von 5 Sternen. Die Befunde
 sind in 0.9.0 behoben.
 
 ## Wo was steht
-**Für Admins** (`docs/admin/`, kommt auch als `Doku\` ins Paket; englisch in `docs/admin/en/` bzw. `Doku\en\`):
+**Für Admins** (`docs/admin/de/`, kommt auch als `Doku\` ins Paket; englisch in `docs/admin/en/` bzw. `Doku\en\`):
 
 | Datei | Inhalt |
 |---|---|
-| [installation.md](docs/admin/installation.md) | Voraussetzungen, Zugänge anlegen, sientrydesk.json, Installation von Hand, wo was liegt und wo die Zugänge gespeichert sind |
-| [intune.md](docs/admin/intune.md) | Verteilung mit Intune: zwei Win32-Apps (Programm und Zugänge), `prepare-intune.ps1`, Erkennung, Updates, Kontrolle |
-| [betrieb.md](docs/admin/betrieb.md) | Bedienung, Testen, jährliche Erneuerung der Zugänge, Störungen, Sicherheit |
+| [1-vorbereitung.md](docs/admin/de/1-vorbereitung.md) | Für beide Wege, einmal pro Anlage: Voraussetzungen, Sprache, wer öffnen darf, Zugänge in UniFi anlegen, die Pakete, sientrydesk.json erstellen |
+| [2-installation-von-hand.md](docs/admin/de/2-installation-von-hand.md) | Kurzanleitung, Installation auf einzelnen PCs mit `install.ps1` |
+| [2-installation-intune.md](docs/admin/de/2-installation-intune.md) | Kurzanleitung, Gerätegruppe, zwei Win32-Apps (Programm und Tokens), `prepare-intune.ps1`, Erkennung, Updates, Kontrolle |
+| [3-betrieb.md](docs/admin/de/3-betrieb.md) | Bedienung, Testen, jährliche Erneuerung der Zugänge, was wo liegt, Störungen, Sicherheit |
 
 **Für die Entwicklung** (`docs/entwicklung/`):
 

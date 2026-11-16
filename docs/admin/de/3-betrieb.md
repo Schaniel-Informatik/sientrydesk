@@ -1,9 +1,10 @@
 # Betrieb
 
 Für Admins: Bedienung (auch als Grundlage für die Einführung bei den Benutzern), Testen, jährliche Erneuerung der
-Zugänge, Störungen. Installation in [installation.md](installation.md), Verteilung in [intune.md](intune.md).
-English version: [en/operation.md](en/operation.md). Die Texte für die Benutzer gibt es auf Deutsch, Englisch und
-Polnisch ([Sprache](installation.md#sprache)), hier stehen die deutschen.
+Zugänge, Störungen. Vorbereitung in [1-vorbereitung.md](1-vorbereitung.md), Installation
+[von Hand](2-installation-von-hand.md) oder [per Intune](2-installation-intune.md). English version:
+[../en/3-operation.md](../en/3-operation.md). Die Texte für die Benutzer gibt es auf Deutsch, Englisch und
+Polnisch ([Sprache](1-vorbereitung.md#sprache)), hier stehen die deutschen.
 
 ## Bedienung
 Klingel-Symbol unten rechts, eventuell unter dem Pfeil ^ in der Taskleiste.
@@ -16,7 +17,7 @@ in der Mobile-App ab, schliesst es sich überall („Anderswo angenommen“). **
 0.9.0), zeigen die übrigen PCs in Orange „● mmuster spricht (PC EMPFANG-01)“, und der Klingelton hört auf. Das Fenster
 bleibt offen, Sprechen und Öffnen gehen weiter, falls die Person weggeht. Angezeigt wird, wer zuerst gedrückt hat. Am
 PC, an dem gesprochen wird, ändert sich nichts. Das geht nur zwischen PCs im selben Netzsegment
-([installation.md](installation.md#voraussetzungen)).
+([1-vorbereitung.md](1-vorbereitung.md#voraussetzungen)).
 
 **Klingeln pro Tür** (Rechtsklick oder Linksklick → Einstellungen …, dann Tür → Auswahl; gilt für den angemeldeten
 Benutzer): je Tür „sofort“ (Standard), „nach 10 s“ oder „aus“. Die Einstellung steht im Menü bei der Tür, z. B.
@@ -26,7 +27,7 @@ Fenster sofort. Bei „aus“ erscheint für diese Tür nichts, das Livebild ohn
 nicht gezeigt wurden, gelten nicht als verpasst. Abweichungen stehen auch im Text am Symbol (Maus darauf). Beispiel:
 Am Empfang klingelt die Haupttür sofort, eine Nebentür nach 10 s. Das ist eine Bequemlichkeit, keine Sperre. Soll eine
 Tür auf einem PC gar nicht verfügbar sein (auch nicht zum Öffnen), gehört sie in `Doors` der sientrydesk.json
-([installation.md](installation.md)).
+([1-vorbereitung.md](1-vorbereitung.md)).
 
 „Ton an“ im Klingelfenster schaltet den Ton der Tür ein und den Klingelton aus. Nach dem Ende eines Rufs bleibt das
 Fenster 10 s offen. Hat der Besucher abgebrochen (z. B. zweimal gedrückt) oder niemand abgenommen, lässt sich in
@@ -71,15 +72,26 @@ dämpfen (Sound → Weitere Soundeinstellungen → Kommunikation).
 9. **Zwei PCs:** An einem PC sprechen. Am anderen erscheint „… spricht (PC …)“ und der Klingelton hört auf.
 
 ## Zugänge jährlich erneuern
-Ohne Unterbruch, weil der alte Zugang bis zum Schluss gültig bleibt. Per Intune: [intune.md](intune.md#zugänge-jährlich-erneuern).
+Ohne Unterbruch, weil der alte Zugang bis zum Schluss gültig bleibt. Per Intune: [2-installation-intune.md](2-installation-intune.md#zugänge-jährlich-erneuern).
 Von Hand:
-1. Neuen Access-Token und neuen Protect-Schlüssel anlegen ([Rechte wie bei der Installation](installation.md#zugänge-anlegen),
+1. Neuen Access-Token und neuen Protect-Schlüssel anlegen ([Rechte wie bei der Installation](1-vorbereitung.md#zugänge-anlegen),
    1 Jahr) und im Passwort-Manager ablegen.
 2. Auf jedem PC: `powershell -ExecutionPolicy Bypass -File "C:\Program Files\SIEntryDesk\set-tokens.ps1"`.
 3. In der sientrydesk.json die neuen Ablaufdaten eintragen und mit `install.ps1` verteilen.
 4. Prüfen: Symbol grün, Livebild aus dem Menü, einmal klingeln.
 5. Erst dann den alten Token und den alten Schlüssel löschen.
 6. Im Betriebshandbuch der Anlage vermerken.
+
+## Was wo liegt
+| Was | Wo | Inhalt |
+|---|---|---|
+| Dienst `SIEntryDesk` | `C:\Program Files\SIEntryDesk\Service` | Hält die Zugänge, verbindet sich mit Access und Protect, entscheidet über das Öffnen, gibt das Livebild weiter. Läuft unter `NT SERVICE\SIEntryDesk` |
+| Tray-App `SIEntryDesk.exe` | `C:\Program Files\SIEntryDesk\App` | Klingelfenster, Livebild, Knopf „Öffnen“. Kennt keine Zugänge |
+| Skripte für Admins | `C:\Program Files\SIEntryDesk` | `set-tokens.ps1` (Zugänge erneuern), `uninstall.ps1`, bei Intune `detect.ps1` |
+| Anlagen-Konfiguration | `C:\ProgramData\SIEntryDesk\sientrydesk.json` | Konsole, Zertifikats-Pins, Türen, Ablaufdaten. Keine Geheimnisse |
+| Zugänge | `C:\ProgramData\SIEntryDesk\secrets.dat` | Access-Token und Protect-Schlüssel, verschlüsselt, siehe [unten](#wo-die-zugänge-gespeichert-sind) |
+| Protokoll | `C:\ProgramData\SIEntryDesk\logs` | Klingeln, Öffnen, Livebild-Abrufe mit Benutzer. Keine Zugänge, keine Stream-Adressen |
+| Version, Kennung der Zugänge | `HKLM\SOFTWARE\SIEntryDesk` | `Version`, bei Intune `TokenLabel`. Keine Geheimnisse |
 
 ## Störungen
 **Zuerst prüfen:** Rechtsklick auf das Symbol → „Prüfen …“ oder `SIEntryDesk.exe --check`. Das Fenster zeigt je
@@ -117,15 +129,15 @@ ein Ticket oder eine Mail. Ob der Ton beim Gegensprechen an der Tür ankommt, ka
 
 **Protokoll des Dienstes** (nur für Administratoren lesbar): `C:\ProgramData\SIEntryDesk\logs\service-JJJJMMTT.log`.
 Es enthält Türnamen, aber keine Tokens und keine Stream-Adressen. Installation über Intune:
-`C:\Windows\Temp\SIEntryDesk-install.log`, weiteres in [intune.md](intune.md#kontrolle).
+`C:\Windows\Temp\SIEntryDesk-install.log`, weiteres in [2-installation-intune.md](2-installation-intune.md#kontrolle).
 
 **Konfiguration prüfen:** `SIEntryDesk.exe --setup` mit „Installierte Konfiguration laden“, siehe
-[installation.md](installation.md#mit-dem-einrichtungsassistenten).
+[1-vorbereitung.md](1-vorbereitung.md#mit-dem-einrichtungsassistenten).
 
 ## Sicherheit und Grenzen
 - **Die Berechtigungen aus UniFi Access gelten nicht.** Wer an einem PC mit SI EntryDesk angemeldet ist, kann während
   eines Rufs öffnen. Zugriffskontrolle ist die Auswahl der PCs, siehe
-  [installation.md](installation.md#wer-öffnen-darf-der-pc-nicht-die-person).
+  [1-vorbereitung.md](1-vorbereitung.md#wer-öffnen-darf-der-pc-nicht-die-person).
 - Wer auf einem PC **lokaler Administrator** ist, kann die Zugänge aus `secrets.dat` auslesen und damit alle Türen
   öffnen. Standardbenutzer können das nicht. Deshalb: keine lokalen Adminrechte für Benutzer, BitLocker, LAPS.
 - Die App öffnet nur während eines Rufs oder bis 10 s danach (nach „Besucher hat abgebrochen“ oder „Niemand hat
@@ -136,3 +148,21 @@ Es enthält Türnamen, aber keine Tokens und keine Stream-Adressen. Installation
   öffnen. Mehr als die Anzeige und das Abstellen des Klingeltons bewirkt sie nicht.
 - Das Livebild läuft nur über die geprüfte TLS-Verbindung des Dienstes. Die App bekommt eine Einmal-Adresse auf
   127.0.0.1, die mit dem Ruf bzw. nach der eingestellten Dauer endet.
+
+### Wo die Zugänge gespeichert sind
+Aus den Tokens wird nichts abgeleitet, gespeichert werden die Tokens selbst, verschlüsselt:
+
+| | |
+|---|---|
+| **Datei** | `C:\ProgramData\SIEntryDesk\secrets.dat` |
+| **Verschlüsselung** | Windows DPAPI mit dem Schlüssel des Computers und einem festen Zusatzwert der App. Nur auf diesem PC zu entschlüsseln, kopiert ist die Datei wertlos |
+| **Zugriff** | Der Ordner ist nur für SYSTEM, Administratoren und den Dienst `NT SERVICE\SIEntryDesk` lesbar, Standardbenutzer kommen nicht heran |
+| **Wer sie verwendet** | Nur der Dienst. Die Tray-App kennt keine Tokens, sie bittet den Dienst über eine lokale Verbindung, z. B. um das Öffnen |
+
+**Nicht in der Windows-Anmeldeinformationsverwaltung,** weil die pro Benutzer ist. Der Dienst läuft unter einem
+eigenen Konto und braucht die Zugänge unabhängig davon, wer angemeldet ist.
+
+**Grenze:** Ein lokaler Administrator kann die Datei entschlüsseln. Deshalb keine lokalen Adminrechte für Benutzer.
+
+Gespeichert wird immer über den Dienst (`SIEntryDesk.Service.exe set-secrets`), egal ob mit `install.ps1 -SetTokens`,
+`set-tokens.ps1` oder per Intune mit `set-tokens-intune.ps1`.
