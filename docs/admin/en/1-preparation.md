@@ -81,6 +81,8 @@ The names of the permissions follow the German interface ("Gerät", "Standorte")
 named slightly differently.
 
 - **One Access token for everything.** It receives the ring events and opens the door.
+- **Two different values.** The Access token comes from the Access app, not from *Integrations*. Access rejects a key
+  from *Integrations*, "Check" then shows "Access token: rejected or without permissions".
 - **Valid for 1 year.** The expiry date belongs into sientrydesk.json as `TokenExpires` and `ProtectKeyExpires`. From
   14 days before, the icon turns orange, and every app reports once a day by when to renew.
 - **The Access dialog suggests "Edit" for several areas.** Set everything except *Device* and *Locations* to **None**.

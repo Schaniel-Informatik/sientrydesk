@@ -274,8 +274,11 @@ public partial class SetupWindow : Window
         if (options.TokenExpires is null || (options.VideoConfigured && options.ProtectKeyExpires is null))
             lines.Add((Mark.Warn, Tr.Admin("Ablaufdatum fehlt (TokenExpires, ProtectKeyExpires), die Erinnerung vor Ablauf bleibt aus.",
                 "Expiry date missing (TokenExpires, ProtectKeyExpires), there is no reminder before expiry.")));
-        if (options.ExpiryWarning(DateTime.Today) is { } expiry)
-            lines.Add((Mark.Warn, expiry));
+        if (options.ExpiryDue(DateTime.Today) is { } due)
+            lines.Add((Mark.Warn, due < DateTime.Today
+                ? Tr.Admin($"Zugänge am {Tr.AdminDate(due)} abgelaufen. Erneuern.", $"Credentials expired on {Tr.AdminDate(due)}. Renew them.")
+                : Tr.Admin($"Zugänge gültig bis {Tr.AdminDate(due)}, rechtzeitig erneuern.",
+                    $"Credentials valid until {Tr.AdminDate(due)}, renew them in time.")));
         else if (dates.Count > 0)
             lines.Add((Mark.Ok, Tr.Admin($"Zugänge gültig bis {Tr.AdminDate(dates.Min())}", $"Credentials valid until {Tr.AdminDate(dates.Min())}")));
 

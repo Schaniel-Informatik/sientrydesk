@@ -63,18 +63,25 @@ public sealed class EntryDeskOptions
     /// because both are renewed together.</summary>
     public string? ExpiryWarning(DateTime today)
     {
-        var dates = new[] { TokenExpires, ProtectKeyExpires }.Where(d => d.HasValue).Select(d => d!.Value.Date).ToList();
+        if (ExpiryDue(today) is not { } next)
+            return null;
+        var date = Tr.Date(next);
+        return next < today.Date
+            ? Tr.User($"Die Tokens von SI EntryDesk sind am {date} abgelaufen", $"The SI EntryDesk tokens expired on {date}",
+                $"Tokeny SI EntryDesk wygasły {date}")
+            : Tr.User($"Die Tokens von SI EntryDesk müssen bis am {date} erneuert werden",
+                $"The SI EntryDesk tokens must be renewed by {date}", $"Tokeny SI EntryDesk trzeba odnowić do {date}");
+    }
+
+    /// <summary>The earlier expiry date if it has passed or is at most <see cref="ExpiryWarningDays"/> away, otherwise
+    /// null. Without text, so that check and setup wizard word it in the admin language.</summary>
+    public DateTime? ExpiryDue(DateTime today)
+    {
+        var dates = new[] { TokenExpires, ProtectKeyExpires }.OfType<DateTime>().Select(d => d.Date).ToList();
         if (dates.Count == 0)
             return null;
         var next = dates.Min();
-        var date = Tr.Date(next);
-        if (next < today.Date)
-            return Tr.User($"Die Tokens von SI EntryDesk sind am {date} abgelaufen", $"The SI EntryDesk tokens expired on {date}",
-                $"Tokeny SI EntryDesk wygasły {date}");
-        return (next - today.Date).TotalDays <= ExpiryWarningDays
-            ? Tr.User($"Die Tokens von SI EntryDesk müssen bis am {date} erneuert werden",
-                $"The SI EntryDesk tokens must be renewed by {date}", $"Tokeny SI EntryDesk trzeba odnowić do {date}")
-            : null;
+        return (next - today.Date).TotalDays <= ExpiryWarningDays ? next : null;
     }
 
     public bool VideoConfigured => !string.IsNullOrWhiteSpace(ProtectPin);

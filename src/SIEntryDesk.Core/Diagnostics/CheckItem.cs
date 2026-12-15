@@ -64,7 +64,8 @@ public static class CheckReport
             text.AppendLine();
             text.AppendLine(AreaName(area));
             foreach (var item in list.Where(i => i.Area == area))
-                text.AppendLine(CultureInfo.InvariantCulture, $"  {Mark(item.Level)} {item.Name}: {item.Detail}");
+                text.AppendLine(CultureInfo.InvariantCulture,
+                    $"  {Mark(item.Level)} {item.Name}: {item.Detail.ReplaceLineEndings(Environment.NewLine + "    ")}");
         }
         return text.ToString();
     }

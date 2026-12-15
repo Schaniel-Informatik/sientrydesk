@@ -94,8 +94,8 @@ internal sealed class Diagnostics(
         var accessPin = CertificatePin.Parse(opt.AccessPin);
         var video = opt.VideoConfigured && opt.ValidateVideo() is null;
         var protectPin = video ? CertificatePin.Parse(opt.ProtectPin) : null;
-        var accessPort = PortAsync("Access (Port 12445)", host, AccessApiClient.Port, accessPin, ct);
-        var protectPort = video ? PortAsync("Protect (Port 443)", host, 443, protectPin!, ct) : null;
+        var accessPort = PortAsync(Tr.Admin("Access (Port 12445)", "Access (port 12445)"), host, AccessApiClient.Port, accessPin, ct);
+        var protectPort = video ? PortAsync(Tr.Admin("Protect (Port 443)", "Protect (port 443)"), host, 443, protectPin!, ct) : null;
         var streamPort = video ? PortAsync(Tr.Admin("Videostream (Port 7441)", "Video stream (port 7441)"), host, 7441,
             CertificatePin.Parse(opt.EffectiveStreamPin), ct) : null;
         var ports = new[] { accessPort, protectPort, streamPort }.OfType<Task<PortResult>>().ToArray();
@@ -121,7 +121,7 @@ internal sealed class Diagnostics(
                 LinkHealth.Ready => Item(EventsName, CheckLevel.Ok, Tr.Admin("verbunden, dieser PC klingelt", "connected, this PC rings")),
                 LinkHealth.Starting => Item(EventsName, CheckLevel.Warn, Tr.Admin("Dienst verbindet sich noch, in einer Minute erneut prüfen",
                     "service is still connecting, check again in a minute")),
-                _ => Item(EventsName, CheckLevel.Fail, state.Status().Problem),
+                _ => Item(EventsName, CheckLevel.Fail, state.AdminProblem),
             });
 
         // Protect: live view and talkback
@@ -224,8 +224,12 @@ internal sealed class Diagnostics(
             var rights = await SetupChecks.CheckAccessTokenAsync(access, ct).ConfigureAwait(false);
             if (!rights.Events && !rights.Doors && !rights.Unlock)
             {
-                items.Add(Item("Access-Token", CheckLevel.Fail, Tr.Admin("abgelehnt oder ohne Rechte. Neuen Token anlegen (Gerät = Anzeigen, Standorte = Bearbeiten)",
-                    "rejected or without permissions. Create a new token (Device = View, Locations = Edit)")));
+                // A key from UniFi OS → Integrations is rejected by Access the same way (feasibility test).
+                items.Add(Item(AccessTokenName, CheckLevel.Fail, Tr.Admin(
+                    "abgelehnt oder ohne Rechte. In der Access-App neu anlegen (Einstellungen → Allgemein → API Token),\n" +
+                    "nicht unter UniFi OS → Integrations:\nGerät = Anzeigen\nStandorte = Bearbeiten\nDann set-tokens.ps1 ausführen",
+                    "rejected or without permissions. Create a new one in the Access app (Settings → General → API Token),\n" +
+                    "not under UniFi OS → Integrations:\nDevice = View\nLocations = Edit\nThen run set-tokens.ps1")));
                 return;
             }
             var missing = new[]
@@ -236,10 +240,10 @@ internal sealed class Diagnostics(
                 }
                 .Where(r => !r.Item1).Select(r => r.Item2).ToList();
             items.Add(missing.Count == 0
-                ? Item("Access-Token", CheckLevel.Ok, Tr.Admin("gültig, Rechte für Klingeln, Türen und Öffnen", "valid, permissions for ringing, doors and opening"))
-                : Item("Access-Token", CheckLevel.Fail, Tr.Admin($"es fehlt: {string.Join(", ", missing)}", $"missing: {string.Join(", ", missing)}")));
+                ? Item(AccessTokenName, CheckLevel.Ok, Tr.Admin("gültig, Rechte für Klingeln, Türen und Öffnen", "valid, permissions for ringing, doors and opening"))
+                : Item(AccessTokenName, CheckLevel.Fail, Tr.Admin($"es fehlt: {string.Join(", ", missing)}", $"missing: {string.Join(", ", missing)}")));
             if (rights.Excess.Count > 0)
-                items.Add(Item("Access-Token", CheckLevel.Warn, Tr.Admin(
+                items.Add(Item(AccessTokenName, CheckLevel.Warn, Tr.Admin(
                     $"überflüssige Rechte: {string.Join(", ", rights.Excess)}. Token neu anlegen, dort „Keinen“",
                     $"unnecessary permissions: {string.Join(", ", rights.Excess)}. Create the token again, with \"None\" there")));
         }
@@ -248,7 +252,7 @@ internal sealed class Diagnostics(
         {
             if (ct.IsCancellationRequested)
                 throw;
-            items.Add(Item("Access-Token", CheckLevel.Fail, Tr.Admin("Access antwortet nicht", "Access does not answer")));
+            items.Add(Item(AccessTokenName, CheckLevel.Fail, Tr.Admin("Access antwortet nicht", "Access does not answer")));
         }
     }
 
@@ -323,10 +327,13 @@ internal sealed class Diagnostics(
         if (first < DateTime.Today)
             return Item(name, CheckLevel.Fail, Tr.Admin($"Zugänge am {Tr.AdminDate(first)} abgelaufen. Erneuern",
                 $"credentials expired on {Tr.AdminDate(first)}. Renew them"));
-        return opt.ExpiryWarning(DateTime.Today) is { } warning
-            ? Item(name, CheckLevel.Warn, warning)
+        return opt.ExpiryDue(DateTime.Today) is not null
+            ? Item(name, CheckLevel.Warn, Tr.Admin($"gültig bis {Tr.AdminDate(first)}, rechtzeitig erneuern",
+                $"valid until {Tr.AdminDate(first)}, renew them in time"))
             : Item(name, CheckLevel.Ok, Tr.Admin($"gültig bis {Tr.AdminDate(first)}", $"valid until {Tr.AdminDate(first)}"));
     }
+
+    private static string AccessTokenName => Tr.Admin("Access-Token", "Access token");
 
     private static string ConfigName => Tr.Admin("Konfiguration", "Configuration");
 

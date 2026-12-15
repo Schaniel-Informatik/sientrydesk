@@ -50,6 +50,14 @@ Klingelton, „Ton der Tür automatisch einschalten“ pro Benutzer, Konfigurati
   `3-operation.md`. Je eine Kurzanleitung für beide Wege (im README verlinkt). Überblick: Konfiguration und Zugänge
   sind getrennt, die Tokens stehen nie in der sientrydesk.json, `-SetTokens` nur bei der Erstinstallation. „SI
   EntryDesk Zugänge“ als alter Name gestrichen. Hinweis in Schritt 7 des Assistenten nennt die neuen Dateien.
+- **Prüfen bei abgelehntem Access-Token** (Screenshot einer neuen Anlage 14.12.: Protect-Schlüssel gültig, Access lehnt
+  den Token ab, vermutlich ein Schlüssel aus *Integrations*): Die Meldung nennt jetzt den Ort (Access-App, nicht
+  UniFi OS → Integrations), die beiden Rechte je auf einer Zeile und `set-tokens.ps1`. Hinweis dazu in
+  `1-vorbereitung.md` / `1-preparation.md`. „Ergebnis kopieren“ rückt mehrzeilige Meldungen ein.
+- **Prüfen ganz in der Admin-Sprache:** „Klingel-Ereignisse“ und „Ablaufdaten“ zeigten bei `pl` den polnischen Text
+  der App. Der Dienst führt den Grund jetzt in beiden Sprachen (`ServiceState.AdminProblem`, auch fürs Protokoll),
+  die Ablaufwarnung in Prüfen und Assistent hat eigene Admin-Texte (`EntryDeskOptions.ExpiryDue`). Dazu übersetzt:
+  „Access token“, „Access (port 12445)“, „Protect (port 443)“.
 - Korrekturen aus dem Gegenlesen (Polnisch, Englisch) kommen noch dazu.
 
 ## 0.10.0 (12.11. gebaut, auf einer Test-VM deutsch und englisch getestet, GitHub-Release Latest, in Intune)

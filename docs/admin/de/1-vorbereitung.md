@@ -80,6 +80,8 @@ Einmal pro Anlage, vor der ersten Installation.
 | 2 | UniFi OS → Einstellungen → Control Plane → **Integrations** | `SIEntryDesk Livebild` | Rechte des Kontos, unter dem er angelegt wird | Livebild und Kameranamen |
 
 - **Ein Access-Token für alles.** Er empfängt die Klingel-Ereignisse und öffnet die Tür.
+- **Zwei verschiedene Werte.** Der Access-Token kommt aus der Access-App, nicht aus *Integrations*. Einen Schlüssel
+  aus *Integrations* lehnt Access ab, „Prüfen“ zeigt dann „Access-Token: abgelehnt oder ohne Rechte“.
 - **Gültigkeit 1 Jahr.** Das Ablaufdatum gehört als `TokenExpires` und `ProtectKeyExpires` in die sientrydesk.json.
   Ab 14 Tagen vorher wird das Symbol orange, und jede App meldet einmal pro Tag, bis wann erneuert werden muss.
 - **Der Access-Dialog gibt für mehrere Bereiche „Bearbeiten“ vor.** Alles ausser *Gerät* und *Standorte* auf

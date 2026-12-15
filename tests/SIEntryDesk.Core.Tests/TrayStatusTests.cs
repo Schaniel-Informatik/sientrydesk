@@ -105,6 +105,15 @@ public class ExpiryWarningTests
     }
 
     [Fact]
+    public void Due_date_without_text_for_the_check()
+    {
+        Assert.Null(new EntryDeskOptions().ExpiryDue(Today));
+        Assert.Null(new EntryDeskOptions { TokenExpires = Today.AddDays(15) }.ExpiryDue(Today));
+        Assert.Equal(Today.AddDays(5), new EntryDeskOptions { TokenExpires = Today.AddDays(200), ProtectKeyExpires = Today.AddDays(5) }.ExpiryDue(Today));
+        Assert.Equal(Today.AddDays(-1), new EntryDeskOptions { TokenExpires = Today.AddDays(-1) }.ExpiryDue(Today));
+    }
+
+    [Fact]
     public void Default_live_view_is_sixty_seconds()
     {
         Assert.Equal(TimeSpan.FromSeconds(60), new EntryDeskOptions().LiveViewLifetime);

@@ -39,7 +39,7 @@ internal sealed class CallCoordinator(
 
     private readonly object _linkGate = new();
     private CancellationTokenSource? _pendingDegrade;
-    private (LinkHealth Health, string Problem) _pendingLink;
+    private (LinkHealth Health, string Problem, string AdminProblem) _pendingLink;
     private string? _videoProblem;
 
     private readonly ConcurrentDictionary<string, (DateTimeOffset Fetched, IReadOnlyDictionary<string, StreamSource> Streams)> _streamCache =
@@ -67,7 +67,8 @@ internal sealed class CallCoordinator(
         if (opt.Validate() is { } problem)
         {
             Fail(Tr.User($"Konfiguration unvollständig: {problem}", $"Configuration incomplete: {problem}",
-                $"Niekompletna konfiguracja: {problem}"));
+                    $"Niekompletna konfiguracja: {problem}"),
+                Tr.Admin($"Konfiguration unvollständig: {problem}", $"configuration incomplete: {problem}"));
             return;
         }
 
@@ -80,7 +81,8 @@ internal sealed class CallCoordinator(
                                        or JsonException or InvalidDataException)
         {
             Fail(Tr.User($"Tokens fehlen oder sind nicht lesbar ({ex.GetType().Name})",
-                $"Tokens missing or not readable ({ex.GetType().Name})", $"Brak tokenów lub są nieczytelne ({ex.GetType().Name})"));
+                    $"Tokens missing or not readable ({ex.GetType().Name})", $"Brak tokenów lub są nieczytelne ({ex.GetType().Name})"),
+                Tr.Admin($"Tokens fehlen oder sind nicht lesbar ({ex.GetType().Name})", $"tokens missing or not readable ({ex.GetType().Name})"));
             return;
         }
 
@@ -173,10 +175,10 @@ internal sealed class CallCoordinator(
 
     private static string OnOff(bool on) => on ? Tr.Admin("ein", "on") : Tr.Admin("aus", "off");
 
-    private void Fail(string problem)
+    private void Fail(string problem, string adminProblem)
     {
-        log.LogError("{Problem}", problem);
-        state.SetLink(LinkHealth.Error, problem);
+        log.LogError("{Problem}", adminProblem);
+        state.SetLink(LinkHealth.Error, problem, adminProblem);
         pipes.Broadcast(state.Status());
     }
 
@@ -192,25 +194,31 @@ internal sealed class CallCoordinator(
             {
                 _pendingDegrade?.Cancel();
                 _pendingDegrade = null;
-                ApplyLink(LinkHealth.Ready, string.Empty);
+                ApplyLink(LinkHealth.Ready, string.Empty, string.Empty);
                 return;
             }
 
             _pendingLink = link switch
             {
                 AccessLinkState.Unreachable => (LinkHealth.Unreachable, Tr.User("Konsole nicht erreichbar (nicht im Firmennetz?)",
-                    "Console not reachable (outside the company network?)", "Konsola nieosiągalna (poza siecią firmową?)")),
+                        "Console not reachable (outside the company network?)", "Konsola nieosiągalna (poza siecią firmową?)"),
+                    Tr.Admin("Konsole nicht erreichbar, dieser PC klingelt nicht. Firmennetz oder VPN, Firewall prüfen",
+                        "console not reachable, this PC does not ring. Check company network or VPN, firewall")),
                 AccessLinkState.Rejected => (LinkHealth.Error, Tr.User("Access lehnt den Token ab, dieser PC klingelt nicht",
-                    "Access rejects the token, this PC does not ring", "Access odrzuca token, ten komputer nie dzwoni")),
+                        "Access rejects the token, this PC does not ring", "Access odrzuca token, ten komputer nie dzwoni"),
+                    Tr.Admin("Access lehnt den Token ab, dieser PC klingelt nicht", "Access rejects the token, this PC does not ring")),
                 AccessLinkState.CertificateMismatch => (LinkHealth.Error, Tr.User("Zertifikat der Konsole passt nicht zum Pin, dieser PC klingelt nicht",
-                    "Certificate of the console does not match the pin, this PC does not ring",
-                    "Certyfikat konsoli nie pasuje do pinu, ten komputer nie dzwoni")),
+                        "Certificate of the console does not match the pin, this PC does not ring",
+                        "Certyfikat konsoli nie pasuje do pinu, ten komputer nie dzwoni"),
+                    Tr.Admin("Zertifikat der Konsole passt nicht zum Pin, dieser PC klingelt nicht",
+                        "certificate of the console does not match the pin, this PC does not ring")),
                 _ => (LinkHealth.Error, Tr.User("Verbindung zu Access gestört, dieser PC klingelt nicht",
-                    "Connection to Access disturbed, this PC does not ring", "Połączenie z Access zakłócone, ten komputer nie dzwoni")),
+                        "Connection to Access disturbed, this PC does not ring", "Połączenie z Access zakłócone, ten komputer nie dzwoni"),
+                    Tr.Admin("Verbindung zu Access gestört, dieser PC klingelt nicht", "connection to Access disturbed, this PC does not ring")),
             };
             if (state.Health != LinkHealth.Ready)
             {
-                ApplyLink(_pendingLink.Health, _pendingLink.Problem);
+                ApplyLink(_pendingLink.Health, _pendingLink.Problem, _pendingLink.AdminProblem);
                 return;
             }
             if (_pendingDegrade is not null)
@@ -237,7 +245,7 @@ internal sealed class CallCoordinator(
                         if (_pendingDegrade != cts)
                             return;
                         _pendingDegrade = null;
-                        ApplyLink(_pendingLink.Health, _pendingLink.Problem);
+                        ApplyLink(_pendingLink.Health, _pendingLink.Problem, _pendingLink.AdminProblem);
                     }
                 }
                 finally
@@ -253,9 +261,9 @@ internal sealed class CallCoordinator(
         }
     }
 
-    private void ApplyLink(LinkHealth health, string problem)
+    private void ApplyLink(LinkHealth health, string problem, string adminProblem)
     {
-        state.SetLink(health, problem);
+        state.SetLink(health, problem, adminProblem);
         pipes.Broadcast(state.Status());
     }
 

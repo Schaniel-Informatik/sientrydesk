@@ -17,6 +17,7 @@ internal sealed class ServiceState
     private readonly object _gate = new();
     private LinkHealth _health = LinkHealth.Starting;
     private string _problem = Tr.User("Dienst startet", "Service starting", "Usługa się uruchamia");
+    private string _adminProblem = Tr.Admin("Dienst startet", "service starting");
     private string _warning = string.Empty;
     private string _expiryNotice = string.Empty;
 
@@ -60,12 +61,24 @@ internal sealed class ServiceState
         }
     }
 
-    public void SetLink(LinkHealth health, string problem)
+    /// <summary>The same problem in the admin language, for the check and the log (the app shows the user
+    /// language).</summary>
+    public string AdminProblem
+    {
+        get
+        {
+            lock (_gate)
+                return _adminProblem;
+        }
+    }
+
+    public void SetLink(LinkHealth health, string problem, string adminProblem)
     {
         lock (_gate)
         {
             _health = health;
             _problem = problem;
+            _adminProblem = adminProblem;
         }
     }
 

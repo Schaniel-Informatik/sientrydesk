@@ -206,6 +206,8 @@ public class CheckReportTests
         Assert.Contains("Ergebnis: Fehler", text);
         Assert.Contains("Dieser PC\n  ✓ Dienst: läuft", text.Replace("\r", ""));
         Assert.Contains("  ✗ Access-Token: abgelehnt", text);
+        var multiLine = Diagnostics.CheckReport.ToText([items[1] with { Detail = "abgelehnt:\nGerät = Anzeigen" }], "x", DateTimeOffset.UnixEpoch);
+        Assert.Contains("  ✗ Access-Token: abgelehnt:\n    Gerät = Anzeigen\n", multiLine.Replace("\r", ""));
         Assert.Equal(Diagnostics.CheckLevel.Ok, Diagnostics.CheckReport.Overall([items[0], items[0] with { Level = Diagnostics.CheckLevel.Info }]));
     }
 
