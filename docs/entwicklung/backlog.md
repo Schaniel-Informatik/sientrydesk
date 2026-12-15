@@ -25,6 +25,22 @@ Klingelton, „Ton der Tür automatisch einschalten“ pro Benutzer, Konfigurati
   Version im Erkennungsskript passt. Nur Verteilskripte, keine neue Programmversion nötig.
 - **Offen, Test durch Marcel:** In einem Teams-Call geht der Call beim Klingeln sofort auf „Halten“. Die App nutzt dafür nichts Bewusstes (Klingelton und Ton der Tür über das Standardgerät, nur das Mikrofon über das Kommunikationsgerät). Eingrenzen: Testklingeln im Call (nur Fenster und Klingelton), dasselbe mit Lautsprechern statt Headset, dann echtes Klingeln (Livebild mit Ton der Tür); Headset-Modell notieren. Danach gezielt beheben. Keine Auswahl „Klingel oder Call“: Teams lässt sich über offizielle Wege nicht halten oder fortsetzen, und das Klingelfenster lässt die Wahl schon.
 
+## Wechsel auf .NET 12 (geplant Anfang 2028)
+- **Stand 15.12.2026:** SDK 10 und Zielversion `net10.0` (LTS). Updates von Microsoft: .NET 10 bis 14.11.2028,
+  .NET 11 (STS) ebenfalls nur bis 14.11.2028. .NET 12 (LTS) erscheint voraussichtlich im November 2027.
+- **Entscheid 15.12.:** .NET 11 auslassen. Anfang 2028 auf .NET 12 wechseln, SDK und Zielversion zusammen, wenn die
+  ersten Korrekturen von Microsoft draussen sind. Bis zum Ende von .NET 10 bleiben dann rund 8 Monate.
+- **Warum nicht SDK 11** (getestet 15.12. mit 11.0.101): Der Build läuft durch, aber im App-Paket fehlt
+  `App\libvlc\` (nur Warnung NETSDK1236), also kein Livebild. Die Tests (`net10.0`) starten ohne .NET-10-Laufzeit
+  nicht. Für die PCs bringt SDK 11 nichts, die App liefe weiter mit .NET 10. Homebrew hatte am 12.12. beim Update
+  auf SDK 11 das SDK 10 entfernt, `brew reinstall --cask dotnet-sdk@10` stellt es wieder her.
+- **Beim Wechsel anpassen:** `global.json`, `TargetFramework` in allen Projekten (auch Tests und
+  `tools/SIEntryDesk.DevCli`), `dotnet-version` in `.github/workflows/build.yml`, README und CONTRIBUTING.
+  **Prüfen:** Dateiliste des ZIP mit dem letzten Release vergleichen (`App\libvlc\` muss drin sein), dann unter
+  Windows Livebild, Gegensprechen und Öffnen testen.
+- **Bis dahin:** Die App bringt .NET in der `.exe` mit. Sicherheitskorrekturen von .NET kommen nur mit einem neuen
+  Build von SI EntryDesk auf die PCs. Homebrew hält das SDK 10 auf dem Mac aktuell.
+
 ## 0.10.1 (umgesetzt 12.–16.11., noch nicht gebaut, wartet auf das Gegenlesen)
 - Englische Namen der Access-Rechte wie im Token-Dialog (Screenshot von Marcel 12.11.): **Locations** (nicht
   „Location“), **Device**, Werte None / View / Edit. Auch die überzähligen Rechte in Prüfen heissen jetzt wie im Dialog:
